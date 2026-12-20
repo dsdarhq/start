@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Write setup tags</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Write the tags for a Pi</h1>
+  <p class="muted">Two NFC stickers for the Pi's case: one joins its setup Wi-Fi, one opens it. On a metal case, use anti-metal stickers.</p>
+  <section class="card" id="cannot" hidden></section>
+  <section class="card"><h2>Which product?</h2><div class="stack" id="products"></div></section>
+  <section class="card stack">
+    <h2>1. Join setup</h2>
+    <p>Joins <code id="hotspot"></code> on Android. Label it “First setup only”. (iPhones can't join Wi-Fi from a tag.)</p>
+    <button type="button" class="button primary" id="write-join">Write the Join setup tag</button>
+    <p class="result" id="result-join" role="status" hidden></p>
+  </section>
+  <section class="card stack">
+    <h2>2. Open</h2>
+    <p>Opens the setup page during setup, and a page with an Open button after it.</p>
+    <details id="one-pi">
+      <summary>The Pi is already set up</summary>
+      <label for="pi">The Pi's own name</label>
+      <input type="text" id="pi" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p class="muted" id="pi-hint"></p>
+    </details>
+    <p class="muted">Holds <code id="address"></code></p>
+    <button type="button" class="button primary" id="write-open">Write the Open tag</button>
+    <p class="result" id="result-open" role="status" hidden></p>
+  </section>
+</main>
+<script type="module" src="write.js"></script>
+</body>
+</html>

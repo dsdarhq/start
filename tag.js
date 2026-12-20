@@ -1,0 +1,57 @@
+// What goes on the two setup tags, and how they are written (Web NFC: Chrome on Android, over https).
+import { HOTSPOT_PASSWORD, PRODUCTS, START } from "./products.js";
+
+export const WIFI_TYPE = "application/vnd.wfa.wsc";
+
+/** The Wi-Fi record Android joins from (Wi-Fi Simple Configuration): name, WPA2, password. */
+export function wifiRecord(ssid, password) {
+  const text = new TextEncoder();
+  const field = (id, bytes) => [id >> 8, id & 255, bytes.length >> 8, bytes.length & 255, ...bytes];
+  const credential = [
+    ...field(0x1026, [1]), // network index
+    ...field(0x1045, text.encode(ssid)),
+    ...field(0x1003, [0x00, 0x20]), // WPA2 with a password
+    ...field(0x100f, [0x00, 0x08]), // AES
+    ...field(0x1027, text.encode(password)),
+    ...field(0x1020, [255, 255, 255, 255, 255, 255]), // any device
+  ];
+  return new Uint8Array(field(0x100e, credential));
+}
+
+export const joinTag = (id) => ({ recordType: "mime", mediaType: WIFI_TYPE, data: wifiRecord(PRODUCTS[id].hotspot, HOTSPOT_PASSWORD) });
+export const openTag = (name) => ({ recordType: "url", data: `${START}#${name}` });
+
+const bytesOf = (data) => (typeof data === "string" ? new TextEncoder().encode(data)
+  : data instanceof Uint8Array ? data : new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+
+/** Does a tag that was read back hold this record? */
+export function holds(message, record) {
+  const first = message.records[0];
+  if (!first?.data || first.recordType !== record.recordType || (record.mediaType && first.mediaType !== record.mediaType)) return false;
+  const [a, b] = [bytesOf(first.data), bytesOf(record.data)];
+  return a.length === b.length && a.every((byte, i) => byte === b[i]);
+}
+
+/** Writes one tag, then reads it back. Returns "checked", "written" (not read back) or "in-use" (it already holds something). */
+export async function writeTag(record, { replace, signal }) {
+  const Reader = window.NDEFReader;
+  try {
+    await new Reader().write({ records: [record] }, { overwrite: replace, signal });
+  } catch (error) {
+    // The same error means "no permission" and "the tag isn't empty": the permission tells them apart.
+    const allowed = error.name === "NotAllowedError" && !replace
+      && (await navigator.permissions.query({ name: "nfc" }).catch(() => null))?.state === "granted";
+    if (allowed) return "in-use";
+    throw error;
+  }
+  // Reading on for a moment also keeps the phone from acting on the new tag while it is still being held.
+  const stop = new AbortController();
+  signal.addEventListener("abort", () => stop.abort());
+  return new Promise((resolve) => {
+    const end = (how) => { clearTimeout(timer); stop.abort(); resolve(how); };
+    const timer = setTimeout(() => end("written"), 4000);
+    const reader = new Reader();
+    reader.onreading = (event) => end(holds(event.message, record) ? "checked" : "written");
+    reader.scan({ signal: stop.signal }).catch(() => end("written"));
+  });
+}

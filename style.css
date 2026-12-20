@@ -1,0 +1,28 @@
+:root { --bg: #f4f6f9; --surface: #fff; --text: #1d2430; --muted: #5b6573; --border: #d9dee6; --primary: #1d6fd8; --on-primary: #fff; --ok: #17692f; --bad: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #12161c; --surface: #1c222b; --text: #e8edf3; --muted: #9aa6b5; --border: #2e3744; --primary: #6aa8f7; --on-primary: #10161f; --ok: #7fd598; --bad: #ff9b93; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+h1 { font-size: 1.5em; line-height: 1.25; margin: 0; }
+h2 { font-size: 1.15em; margin: 0 0 8px; }
+p { margin: 0 0 10px; }
+a { color: var(--primary); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.card > :last-child, li > :last-child { margin-bottom: 0; }
+ol { margin: 0; padding-left: 1.3em; display: grid; gap: 12px; }
+.muted { color: var(--muted); font-size: 0.9em; }
+.button { display: block; width: 100%; min-height: 52px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.button:disabled { opacity: 0.5; cursor: default; }
+.stack { display: grid; gap: 12px; }
+.result { font-weight: 600; margin: 0; }
+.result.ok { color: var(--ok); }
+.result.bad { color: var(--bad); }
+code { background: var(--bg); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+input[type="text"] { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); }
+label { display: block; }
+summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: 10px; }

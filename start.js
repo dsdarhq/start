@@ -1,0 +1,47 @@
+import { HOTSPOT_PASSWORD, PRODUCTS, readTag } from "./products.js";
+
+const make = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const link = (text, href, primary) => make("a", { className: primary ? "button primary" : "button", href, textContent: text });
+
+function setupSteps({ product }) {
+  return make("ol", {},
+    make("li", {}, make("b", { textContent: "Plug in the Pi and wait about 2 minutes. " }), "It needs to start first."),
+    make("li", {}, make("p", {}, make("b", { textContent: `Join the Wi-Fi called ${product.hotspot}. ` }),
+      "Touch the Join setup tag, or use your phone's Wi-Fi settings. Password ", make("code", { textContent: HOTSPOT_PASSWORD }), "."),
+      make("p", { className: "muted", textContent: "Not in the list yet? Give it another minute. If your phone says there's no internet, stay connected: that's normal." })),
+    make("li", {}, make("p", {}, make("b", { textContent: "Touch the Open tag again, " }), "or use this button."),
+      link("Open the setup page", `http://${product.setup}/`),
+      make("p", { className: "muted", textContent: "If that doesn't open, your phone may be using mobile data. Turn mobile data off for a moment and try again." })));
+}
+
+function pagesFor(tag) {
+  if (!tag) {
+    return [make("h1", { textContent: "Which one would you like to open?" }),
+      make("div", { className: "stack" }, ...Object.entries(PRODUCTS).map(([id, p]) => link(p.label, `#${id}`)))];
+  }
+  const { product, pi, home } = tag;
+  const open = make("section", { className: "card" },
+    make("h2", { textContent: pi ? "On your home Wi-Fi" : "Already set up?" }),
+    link(product.open, home, Boolean(pi)),
+    make("p", { className: "muted", textContent: pi ? `Opens this Pi (${pi}). It only works at home.`
+      : `Opens ${home.slice(0, -1)} on your home Wi-Fi. If you chose another name, open that one instead.` }));
+  if (pi) {
+    return [make("h1", { textContent: product.label }), open,
+      make("details", { className: "card" }, make("summary", { textContent: "It doesn't open, or I changed my Wi-Fi" }),
+        make("p", { textContent: `Check that the Pi is plugged in and your phone is on your home Wi-Fi. If the Pi can't find your Wi-Fi, it starts its own, called ${product.hotspot}:` }),
+        setupSteps(tag))];
+  }
+  return [make("h1", { textContent: `Set up ${product.label}` }),
+    make("section", { className: "card" }, make("h2", { textContent: "New Pi?" }), setupSteps(tag)), open];
+}
+
+function show() {
+  document.getElementById("page").replaceChildren(...pagesFor(readTag(location.hash)));
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", show);
+show();
