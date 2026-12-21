@@ -27,7 +27,7 @@ function pagesFor(tag) {
   const open = make("section", { className: "card" },
     make("h2", { textContent: pi ? "On your home Wi-Fi" : "Already set up?" }),
     link(product.open, home, Boolean(pi)),
-    make("p", { className: "muted", textContent: pi ? `Opens this Pi (${pi}). It only works at home.`
+    make("p", { className: "muted", textContent: pi ? `Opens this Pi (${pi}). Your phone must be on your home Wi-Fi: right after setup it may still be on another one.`
       : `Opens ${home.slice(0, -1)} on your home Wi-Fi. If you chose another name, open that one instead.` }));
   if (pi) {
     return [make("h1", { textContent: product.label }), open,
