@@ -39,9 +39,36 @@ function pagesFor(tag) {
     make("section", { className: "card" }, make("h2", { textContent: "New Pi?" }), setupSteps(tag)), open];
 }
 
+// One Pi's own tag goes straight there (owner, 2026-12-22: "When can we finalize this to take us to the correct page").
+// Away from home the browser shows its own error and this page is gone, and a page can't see that coming: the same tag
+// touched again within AGAIN_SECONDS shows the help instead. A product's tag names no Pi, so it keeps its page.
+const AGAIN_SECONDS = 20;
+function goesStraight({ pi }) {
+  if (!pi) return false;
+  const key = `opened-${pi}`;
+  try {
+    const since = Date.now() - Number(localStorage.getItem(key));
+    if (since >= 0 && since < AGAIN_SECONDS * 1000) {
+      localStorage.removeItem(key); // the next touch goes straight again
+      return false;
+    }
+    localStorage.setItem(key, String(Date.now()));
+    return true;
+  } catch {
+    return false; // nothing can be kept here: the button, so a phone away from home still finds the help
+  }
+}
+
 function show() {
-  document.getElementById("page").replaceChildren(...pagesFor(readTag(location.hash)));
+  const tag = readTag(location.hash);
+  const straight = tag !== null && goesStraight(tag);
+  document.getElementById("page").replaceChildren(...(straight
+    ? [make("h1", { textContent: `Opening ${tag.product.label}…` }),
+      make("section", { className: "card" }, make("p", { textContent: "Nothing opens? Touch the tag again for help." }),
+        link(tag.product.open, tag.home, true))]
+    : pagesFor(tag)));
   window.scrollTo(0, 0);
+  if (straight) location.replace(tag.home);
 }
 window.addEventListener("hashchange", show);
 show();
