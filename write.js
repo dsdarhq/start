@@ -1,5 +1,5 @@
-import { HOTSPOT_PASSWORD, PRODUCTS, readTag, START } from "./products.js";
-import { joinTag, openTag, writeTag } from "./tag.js";
+import { HOTSPOT_PASSWORD, PRODUCTS, readTag } from "./products.js";
+import { joinTag, openAddress, openTag, writeTag } from "./tag.js";
 
 const $ = (id) => document.getElementById(id);
 const canWrite = "NDEFReader" in window && window.isSecureContext;
@@ -17,7 +17,7 @@ function openName() {
 function refresh() {
   const name = openName();
   $("hotspot").textContent = PRODUCTS[chosen].hotspot;
-  $("address").textContent = name ? `${START}#${name}` : "…";
+  $("address").textContent = name ? openAddress(name) : "…";
   $("pi").placeholder = `${chosen}-a1b2`;
   $("pi-hint").textContent = name ? `Four letters or numbers after ${chosen}-. It stays the same when you rename the Pi.`
     : `That isn't a ${PRODUCTS[chosen].label} Pi's own name. It looks like ${chosen}-a1b2.`;
@@ -31,7 +31,7 @@ function refresh() {
       Object.assign(document.createElement("h2"), { textContent: "This device can't write tags from here" }),
       Object.assign(document.createElement("p"), { textContent: "Open this page in Chrome on an Android phone. Or use the NFC Tools app:" }),
       Object.assign(document.createElement("p"), { textContent: `Join setup: a Wi-Fi network record, name ${PRODUCTS[chosen].hotspot}, WPA2, password ${HOTSPOT_PASSWORD}.` }),
-      Object.assign(document.createElement("p"), { textContent: `Open: a URL record, ${name ? `${START}#${name}` : "the address below"}` }));
+      Object.assign(document.createElement("p"), { textContent: `Open: a URL record, ${name ? openAddress(name) : "the address below"}` }));
   }
 }
 

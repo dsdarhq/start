@@ -1,5 +1,5 @@
 // What goes on the two setup tags, and how they are written (Web NFC: Chrome on Android, over https).
-import { HOTSPOT_PASSWORD, PRODUCTS, START } from "./products.js";
+import { HOTSPOT_PASSWORD, PRODUCTS, readTag, START } from "./products.js";
 
 export const WIFI_TYPE = "application/vnd.wfa.wsc";
 
@@ -19,7 +19,9 @@ export function wifiRecord(ssid, password) {
 }
 
 export const joinTag = (id) => ({ recordType: "mime", mediaType: WIFI_TYPE, data: wifiRecord(PRODUCTS[id].hotspot, HOTSPOT_PASSWORD) });
-export const openTag = (name) => ({ recordType: "url", data: `${START}#${name}` });
+/** One Pi's tag holds that Pi's own address: no page in between (owner, 2026-12-22). A product's tag names no Pi: this site's page. */
+export const openAddress = (name) => { const tag = readTag(name); return tag?.pi ? tag.home : `${START}#${name}`; };
+export const openTag = (name) => ({ recordType: "url", data: openAddress(name) });
 
 const bytesOf = (data) => (typeof data === "string" ? new TextEncoder().encode(data)
   : data instanceof Uint8Array ? data : new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
