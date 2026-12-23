@@ -8,6 +8,12 @@ export const PRODUCTS = {
   management: { label: "Home Management", open: "Open Home Management", hotspot: "Management-Setup", setup: "management.setup", home: "management" },
 };
 
+/** A storage place's address, from what the app puts after the # ("myyard.local/l/12"). Only a home name and a place number. */
+export function placeAddress(hash) {
+  const found = /^#([a-z](?:[a-z0-9-]{0,28}[a-z0-9])?)\.local\/l\/([1-9][0-9]{0,9})$/.exec(String(hash));
+  return found ? `http://${found[1]}.local/l/${found[2]}?t=1` : null;
+}
+
 /** What a tag's address says after the #: a product ("inventory"), or one Pi ("inventory-bfca"). Null for anything else. */
 export function readTag(hash) {
   const found = /^#?([a-z]{1,20})(?:-([0-9a-f]{4}))?$/.exec(String(hash).toLowerCase());

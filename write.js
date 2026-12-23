@@ -1,5 +1,5 @@
 import { HOTSPOT_PASSWORD, PRODUCTS, readTag } from "./products.js";
-import { joinTag, openAddress, openTag, writeTag } from "./tag.js";
+import { joinTag, openAddress, openTag, problem, writeTag } from "./tag.js";
 
 const $ = (id) => document.getElementById(id);
 const canWrite = "NDEFReader" in window && window.isSecureContext;
@@ -38,13 +38,6 @@ function refresh() {
 function stop() {
   running?.abort();
   running = null;
-}
-
-function problem(error) {
-  if (error.name === "NotAllowedError") return "Chrome isn't allowed to use NFC here. Tap the icon beside the address, then Permissions, and allow NFC.";
-  if (error.name === "NotSupportedError") return "This phone has no NFC, or the tag can't be used.";
-  if (error.name === "NotReadableError") return "NFC is off. Turn it on in your phone's settings, then try again.";
-  return "That didn't write. Hold the tag still against the back of the phone and try again.";
 }
 
 async function write(which, record, replace = false) {

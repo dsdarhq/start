@@ -57,3 +57,11 @@ export async function writeTag(record, { replace, signal }) {
     reader.scan({ signal: stop.signal }).catch(() => end("written"));
   });
 }
+
+/** Why writing failed, in plain words. */
+export function problem(error) {
+  if (error.name === "NotAllowedError") return "Chrome isn't allowed to use NFC here. Tap the icon beside the address, then Permissions, and allow NFC.";
+  if (error.name === "NotSupportedError") return "This phone has no NFC, or the tag can't be used.";
+  if (error.name === "NotReadableError") return "NFC is off. Turn it on in your phone's settings, then try again.";
+  return "That didn't write. Hold the tag still against the back of the phone and try again.";
+}
