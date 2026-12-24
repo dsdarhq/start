@@ -1,4 +1,4 @@
-import { HOTSPOT_PASSWORD, PRODUCTS, readTag } from "./products.js";
+import { HOTSPOT_PASSWORD, inChrome, PRODUCTS, readTag } from "./products.js";
 import { joinTag, openAddress, openTag, problem, writeTag } from "./tag.js";
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +32,8 @@ function refresh() {
       Object.assign(document.createElement("p"), { textContent: "Open this page in Chrome on an Android phone. Or use the NFC Tools app:" }),
       Object.assign(document.createElement("p"), { textContent: `Join setup: a Wi-Fi network record, name ${PRODUCTS[chosen].hotspot}, WPA2, password ${HOTSPOT_PASSWORD}.` }),
       Object.assign(document.createElement("p"), { textContent: `Open: a URL record, ${name ? openAddress(name) : "the address below"}` }));
+    if (/android/i.test(navigator.userAgent)) $("cannot").append(
+      Object.assign(document.createElement("a"), { className: "button primary", textContent: "Open in Chrome", href: inChrome(location.href) }));
   }
 }
 

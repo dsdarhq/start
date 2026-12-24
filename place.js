@@ -1,6 +1,6 @@
-// Writes the tag for one storage place. The app opens it with the place after the # (place.html#myyard.local/l/12): the
+// Writes the tag for one storage place or item. The app opens it with its page after the # (place.html#myyard.local/l/12): the
 // app's own page is http, where a browser can't write tags. The part after # is never sent to this site.
-import { placeAddress } from "./products.js";
+import { inChrome, placeAddress } from "./products.js";
 import { problem, writeTag } from "./tag.js";
 
 const $ = (id) => document.getElementById(id);
@@ -38,13 +38,18 @@ async function write(replace) {
 
 window.addEventListener("hashchange", () => location.reload());
 if (!address) {
-  $("intro").textContent = "Open this page from your inventory: a storage location, NFC tags, Add a tag.";
+  $("intro").textContent = "Open this page from your inventory: a storage location or an item, NFC tag, Add a tag.";
 } else {
   $("address").textContent = address;
   if ("NDEFReader" in window && window.isSecureContext) {
     $("write").hidden = false;
     ready();
   } else {
-    say("This device can't write tags. Open your inventory in Chrome on an Android phone.", "bad");
+    const android = /android/i.test(navigator.userAgent);
+    say(android ? "This browser can't write tags. Chrome can." : "This device can't write tags. Open your inventory in Chrome on an Android phone.", "bad");
+    if (android) {
+      $("chrome").hidden = false;
+      $("chrome").href = inChrome(location.href);
+    }
   }
 }
