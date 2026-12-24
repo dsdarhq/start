@@ -5,6 +5,7 @@ import { problem, writeTag } from "./tag.js";
 
 const $ = (id) => document.getElementById(id);
 const address = placeAddress(location.hash);
+const back = address?.replace("?t=1", "?tagged=1"); // the inventory records the tag as this opens
 let running = null;
 
 const say = (text, kind = "") => { $("result").hidden = false; $("result").className = `result ${kind}`; $("result").textContent = text; };
@@ -28,7 +29,10 @@ async function write(replace) {
       return;
     }
     ready("Write another one");
-    say(`✓ Written${how === "checked" ? " and checked" : ""}. Go back to your inventory and tap “I wrote it”.`, "ok");
+    say(`✓ Written${how === "checked" ? " and checked" : ""}. Taking you back to your inventory…`, "ok");
+    $("back").hidden = false;
+    $("back").href = back;
+    setTimeout(() => { if (running === mine) location.href = back; }, 1500);
   } catch (error) {
     if (running !== mine || mine.signal.aborted) return;
     ready();
