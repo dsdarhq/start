@@ -8,7 +8,7 @@ export const PRODUCTS = {
   management: { label: "Home Management", open: "Open Home Management", hotspot: "Management-Setup", setup: "management.setup", home: "management" },
 };
 
-/** The address of a storage place or an item, from what the app puts after the # ("myyard.local/l/12", "myyard.local/i/7").
+/** The address of a storage place or an item, from what an app puts after the # ("myyard.local/l/12", "myyard.local/i/7").
  *  Only a home name and a number. */
 export function placeAddress(hash) {
   const found = /^#([a-z](?:[a-z0-9-]{0,28}[a-z0-9])?)\.local\/([il])\/([1-9][0-9]{0,9})$/.exec(String(hash));

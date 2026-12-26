@@ -34,6 +34,15 @@ export function holds(message, record) {
   return a.length === b.length && a.every((byte, i) => byte === b[i]);
 }
 
+let holding = false;
+/** From the first write on, something here always reads: the moment nothing does, a phone still held against the new sticker
+ *  opens it, over this page and its "Written" (seen 2026-12-25). */
+function holdOn() {
+  if (holding) return;
+  holding = true;
+  keepReading(() => {}).catch(() => { holding = false; });
+}
+
 /** Writes one tag, then reads it back. Returns "checked", "written" (not read back) or "in-use" (it already holds something). */
 export async function writeTag(record, { replace, signal }) {
   const Reader = window.NDEFReader;
@@ -42,10 +51,11 @@ export async function writeTag(record, { replace, signal }) {
   } catch (error) {
     // The same error means "no permission" and "the tag isn't empty": the permission tells them apart.
     const allowed = error.name === "NotAllowedError" && !replace
-      && (await navigator.permissions.query({ name: "nfc" }).catch(() => null))?.state === "granted";
-    if (allowed) return "in-use";
+      && (await nfcAllowed());
+    if (allowed) { holdOn(); return "in-use"; }
     throw error;
   }
+  holdOn();
   // Reading on for a moment also keeps the phone from acting on the new tag while it is still being held.
   const stop = new AbortController();
   signal.addEventListener("abort", () => stop.abort());
@@ -56,6 +66,22 @@ export async function writeTag(record, { replace, signal }) {
     reader.onreading = (event) => end(holds(event.message, record) ? "checked" : "written");
     reader.scan({ signal: stop.signal }).catch(() => end("written"));
   });
+}
+
+/** The address or text a tag holds, short enough to show. Null for anything else. */
+export function textOf(message) {
+  const first = message.records[0];
+  return first?.data && first.recordType === "url" ? new TextDecoder().decode(bytesOf(first.data)).slice(0, 80) : null;
+}
+
+/** May this page use NFC without asking? */
+export const nfcAllowed = async () => (await navigator.permissions.query({ name: "nfc" }).catch(() => null))?.state === "granted";
+
+/** Read every tag that is touched while the page is open, so the phone itself doesn't open what they hold. */
+export function keepReading(onRead) {
+  const reader = new window.NDEFReader();
+  reader.onreading = (event) => onRead(event.message);
+  return reader.scan();
 }
 
 /** Why writing failed, in plain words. */
